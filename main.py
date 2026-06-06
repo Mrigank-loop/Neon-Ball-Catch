@@ -10,6 +10,10 @@ hands = mp_hands.Hands(
     min_tracking_confidence=0.7
 )
 
+PADDLE_W = 180
+PADDLE_H = 20
+PADDLE_Y = 600
+
 while True:
     ret, frame = cap.read()
 
@@ -18,20 +22,31 @@ while True:
 
     frame = cv2.flip(frame, 1)
 
+    h, w, _ = frame.shape
+
     rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
 
     results = hands.process(rgb)
+
+    paddle_x = w // 2
 
     if results.multi_hand_landmarks:
 
         hand = results.multi_hand_landmarks[0]
 
-        h, w, _ = frame.shape
-
         x = int(hand.landmark[8].x * w)
-        y = int(hand.landmark[8].y * h)
 
-        cv2.circle(frame, (x, y), 15, (0, 255, 0), -1)
+        paddle_x = x - PADDLE_W // 2
+
+        cv2.circle(frame, (x, 100), 10, (0, 255, 0), -1)
+
+    cv2.rectangle(
+        frame,
+        (paddle_x, PADDLE_Y),
+        (paddle_x + PADDLE_W, PADDLE_Y + PADDLE_H),
+        (255, 255, 0),
+        -1
+    )
 
     cv2.imshow("Neon Ball Catch", frame)
 
