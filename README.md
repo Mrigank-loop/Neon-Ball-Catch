@@ -20,3 +20,6 @@ Run the game
 Allow webcam access
 Move your hand to control the paddle/ball
 Catch the neon ball and score points
+## 🎥 Live Demo
+
+![Gameplay Demo](demo.gif)
