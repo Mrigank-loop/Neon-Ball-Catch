@@ -1,8 +1,6 @@
 import cv2
 import mediapipe as mp
 
-game_over = False
-
 cap = cv2.VideoCapture(0)
 
 mp_hands = mp.solutions.hands
@@ -22,6 +20,7 @@ ball_dx = 5
 ball_dy = 5
 
 score = 0
+game_over = False
 
 while True:
     ret, frame = cap.read()
@@ -56,6 +55,7 @@ while True:
     )
 
     if not game_over:
+
         ball_x += ball_dx
         ball_y += ball_dy
 
@@ -65,9 +65,6 @@ while True:
         if ball_y <= 20:
             ball_dy *= -1
 
-        if ball_y > h:
-            game_over = True
-
         if (
             ball_y + 20 >= PADDLE_Y
             and ball_y - 20 <= PADDLE_Y + PADDLE_H
@@ -75,6 +72,9 @@ while True:
         ):
             ball_dy = -abs(ball_dy)
             score += 1
+
+        if ball_y > h:
+            game_over = True
 
     cv2.circle(
         frame,
@@ -97,17 +97,29 @@ while True:
     if game_over:
         cv2.putText(
             frame,
-            "GAME OVER",
-            (120, 250),
+            "GAME OVER - Press R",
+            (50, 250),
             cv2.FONT_HERSHEY_SIMPLEX,
-            2,
+            1,
             (0, 0, 255),
-            4
+            3
         )
 
     cv2.imshow("Neon Ball Catch", frame)
 
-    if cv2.waitKey(1) & 0xFF == 27:
+    key = cv2.waitKey(1) & 0xFF
+
+    if key == ord('r'):
+        score = 0
+        game_over = False
+
+        ball_x = 300
+        ball_y = 100
+
+        ball_dx = 5
+        ball_dy = 5
+
+    if key == 27:
         break
 
 cap.release()
